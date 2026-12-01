@@ -515,3 +515,8 @@ Not done:
   (1.118 s, 1.120 s, 1.127 s), `rea` `index` 17.127 s vs 16.837 s trunk
   (+1.7%), `overview` JSON byte-identical to trunk; `random_changes.py`
   on `relate` passed all 20 rounds (`all 20 rounds the same`).
+- Follow-up (`2026-12-01T07:47Z`): preserved `meta.resolution` and
+  `compiler`/`decide` warnings across schema/rules rebuilds in
+  `src/run.rs`, ordered `group_concat(DISTINCT ...)` in `CALLERS_SQL`
+  (`src/sql.rs`), and included untracked files (`-o --exclude-standard`)
+  in the `tests/test.sh` path-hygiene check.

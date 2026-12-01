@@ -1003,10 +1003,10 @@ pub const FIND_SQL: &str = r#"
 // (was src/spread-wings.goose:439)
 pub const CALLERS_SQL: &str = r#"
         SELECT f.path, c.row, COALESCE(s.name, ''),
-               COALESCE((SELECT group_concat(DISTINCT e.resolution) FROM call_edges e
+               COALESCE((SELECT group_concat(DISTINCT e.resolution ORDER BY e.resolution) FROM call_edges e
                          WHERE e.file_id = c.file_id AND e.row = c.row
                            AND e.callee IN (SELECT id FROM symbols WHERE name = ?1)), 'unlinked'),
-               COALESCE((SELECT group_concat(DISTINCT tf.path) FROM call_edges e
+               COALESCE((SELECT group_concat(DISTINCT tf.path ORDER BY tf.path) FROM call_edges e
                          JOIN symbols t ON t.id = e.callee JOIN files tf ON tf.id = t.file_id
                          WHERE e.file_id = c.file_id AND e.row = c.row AND t.name = ?1), '')
         FROM calls c

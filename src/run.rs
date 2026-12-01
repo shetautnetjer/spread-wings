@@ -92,29 +92,37 @@ pub fn update_run(repo: &[u8], db_path: &[u8], gamma_arg: f64, out: &mut Vec<u8>
         if d.scalar(b"SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'meta'") != 1 {
             die(&format!("spread-wings: {} is not a spread-wings graph", s(db_path)));
         }
+        let same_repo = get_meta(&d, b"root").as_deref() == Some(repo);
         let v = get_meta(&d, b"schema").unwrap_or_default();
         if v != SCHEMA_NUMBER.as_bytes() { why.extend_from_slice(b"the graph there was written by another version of spread-wings"); }
         if why.is_empty() {
             let v = get_meta(&d, b"rules").unwrap_or_default();
             if v != RULES_NUMBER.as_bytes() { why.extend_from_slice(b"the graph there was built under other rules (another spread-wings)"); }
         }
-        if why.is_empty() {
+        if !same_repo && why.is_empty() {
             let v = get_meta(&d, b"root").unwrap_or_default();
-            if v != repo { why.extend_from_slice(b"the graph there was of "); why.extend_from_slice(&v); }
+            why.extend_from_slice(b"the graph there was of ");
+            why.extend_from_slice(&v);
         }
-        if why.is_empty() {
+        if same_repo {
             if get_meta(&d, b"compiler_answers").is_some() {
-                why.extend_from_slice(b"the graph there held answers from `compiler`, which update cannot keep: run compiler again");
-            } else if get_meta(&d, b"decided_with").is_some() || d.scalar(b"SELECT COUNT(*) FROM decisions") > 0 {
-                why.extend_from_slice(b"the graph there held answers from `decide`, which update cannot keep: run decide again");
+                if why.is_empty() {
+                    why.extend_from_slice(b"the graph there held answers from `compiler`, which update cannot keep: run compiler again");
+                } else {
+                    why.extend_from_slice(b"; also held answers from `compiler`, which update cannot keep: run compiler again");
+                }
+            } else if get_meta(&d, b"decided_with").is_some() || (why.is_empty() && d.scalar(b"SELECT COUNT(*) FROM decisions") > 0) {
+                if why.is_empty() {
+                    why.extend_from_slice(b"the graph there held answers from `decide`, which update cannot keep: run decide again");
+                } else {
+                    why.extend_from_slice(b"; also held answers from `decide`, which update cannot keep: run decide again");
+                }
             }
-        }
-        if why.is_empty() {
             let v = get_meta(&d, b"resolution").unwrap_or_default();
             let g100 = parse_int(&v);
             if gamma_arg <= 0.0 {
                 if let Some(g) = g100 { if g > 0 { gamma = g as f64 / 100.0; } }
-            } else {
+            } else if why.is_empty() {
                 regroup = match g100 { Some(g) => g != (gamma * 100.0 + 0.5) as i64, None => true };
             }
         }
