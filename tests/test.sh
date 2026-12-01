@@ -506,6 +506,55 @@ eq "compiler --into: the copy is the graph compiler leaves when run in place" "$
 check "compiler --into: update still brings the graph up to date; the copy, which holds answers, it builds whole" "import json,subprocess; a=json.loads(subprocess.check_output(['$SW','update','tests/fixtures/kinds','$work/kr.db'])); b=json.loads(subprocess.check_output(['$SW','update','tests/fixtures/kinds','$work/kr_answers.db'])); assert a['built_whole'] is False and b['built_whole'] is True and 'compiler' in b['why'], (a, b)"
 check "compiler --into: the copy cannot be the graph itself" "import subprocess; r=subprocess.run(['$SW','compiler','$work/kr.db','$work/swan_fix.db','--into','$work/kr.db'],capture_output=True,text=True); assert r.returncode != 0 and 'the graph itself' in r.stderr, r.stderr"
 
+# Overview MOST_CALLED_SQL uses covering indexes and avoids full scans.
+check "overview: MOST_CALLED_SQL uses call_edges_callee and files_community indexes (no SCAN e or SCAN s)" "import sqlite3
+con = sqlite3.connect('$db')
+q = '''EXPLAIN QUERY PLAN
+SELECT s.name FROM symbols s JOIN files f ON f.id = s.file_id
+JOIN call_edges e ON e.callee = s.id
+WHERE f.community = ?1
+  AND (SELECT COUNT(DISTINCT t.file_id) FROM symbols t WHERE t.name = s.name) <= 3
+GROUP BY s.name ORDER BY COUNT(DISTINCT e.file_id) DESC, SUM(e.weight ORDER BY e.weight) DESC, s.name LIMIT 5'''
+plan = '\n'.join(r[3] for r in con.execute(q, (1,)).fetchall())
+assert 'USING COVERING INDEX files_community' in plan, plan
+assert 'USING COVERING INDEX call_edges_callee' in plan, plan
+assert 'SCAN e' not in plan and 'SCAN s' not in plan, plan"
+
+# Schema v8 without the new indexes triggers a whole rebuild to v9 on update.
+cp "$db" "$work/v8.db"
+check "schema: v8 graph without indexes triggers update built_whole to v9" "import json, shutil, sqlite3, subprocess
+con = sqlite3.connect('$work/v8.db')
+con.execute(\"INSERT OR REPLACE INTO meta(key, value) VALUES ('schema', X'38')\")
+con.execute('DROP INDEX IF EXISTS call_edges_callee')
+con.execute('DROP INDEX IF EXISTS files_community')
+con.commit(); con.close()
+out = json.loads(subprocess.check_output(['$SW', 'update', 'tests/fixtures/mini', '$work/v8.db']))
+assert out['built_whole'] is True, out
+con = sqlite3.connect('$work/v8.db')
+schema = con.execute(\"SELECT value FROM meta WHERE key = 'schema'\").fetchone()[0]
+assert schema in ('9', b'9'), schema"
+
+# Hygiene: no tracked/repo file contains a host home path other than cua.
+check "hygiene: no tracked file contains a host home path" "import os, re, subprocess
+pat = re.compile(r'/(?:home|Users)/([A-Za-z0-9._-]+)/')
+if os.path.exists('.git'):
+    files = subprocess.check_output(['git', 'ls-files', '-z']).split(b'\0')
+    paths = [f.decode('utf-8', 'surrogateescape') for f in files if f]
+else:
+    paths = []
+    skip = {'.git', 'target', 'build', 'bin'}
+    for root, dirs, fns in os.walk('.'):
+        dirs[:] = [d for d in dirs if d not in skip]
+        for fn in fns:
+            if fn == '.git': continue
+            paths.append(os.path.join(root, fn))
+for p in paths:
+    if not os.path.isfile(p): continue
+    with open(p, 'rb') as fh:
+        txt = fh.read().decode('utf-8', 'surrogateescape')
+    for m in pat.finditer(txt):
+        assert m.group(1) == 'cua', f'{p}: {m.group(0)}'"
+
 # What index writes for a repo carries a number (RULES_NUMBER): update
 # builds a graph whole when it was written under another. The fixtures'
 # graphs are held to it here, so a change to a reader, a pattern or a link

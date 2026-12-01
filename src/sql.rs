@@ -1109,6 +1109,8 @@ CREATE INDEX IF NOT EXISTS imports_file ON imports(file_id, dst);
 CREATE INDEX IF NOT EXISTS aliases_file ON aliases(file_id, dst);
 CREATE INDEX IF NOT EXISTS calls_site ON calls(file_id, row);
 CREATE INDEX IF NOT EXISTS file_edges_dst ON file_edges(dst);
+CREATE INDEX IF NOT EXISTS call_edges_callee ON call_edges(callee, file_id, weight);
+CREATE INDEX IF NOT EXISTS files_community ON files(community);
 "#;
 
 // (was src/update.goose:47)

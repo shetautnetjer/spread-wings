@@ -27,7 +27,7 @@ pub fn open_fresh(path: &[u8]) -> Db {
 // goes up whenever they change; a graph written with another number is
 // rebuilt, not read: indexing takes seconds, and a command that met a
 // missing column used to stop with a raw SQL error.
-pub const SCHEMA_NUMBER: &str = "8";
+pub const SCHEMA_NUMBER: &str = "9";
 
 // The number of what index writes for a given repo: the readers, the
 // patterns and the link rules. It goes up whenever a change to any of them
