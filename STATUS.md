@@ -500,3 +500,23 @@ Not done:
 - `decide` has still not asked the real service from the Rust program.
 - No Rust version is pinned. Built and checked with cargo 1.98.1 (the
   microVM) and 1.100.0.
+
+### 2026-12-01T06:39Z — Covering indexes for overview (schema v9)
+
+- Problem: `overview` on `rea` (7,784 files, 278,906 call links) took
+  92.420 s because `MOST_CALLED_SQL` scanned `call_edges` and `files`
+  per community.
+- Change: added covering index `call_edges_callee(callee, file_id, weight)`
+  and `files_community(community)` in `src/sql.rs`, and raised
+  `SCHEMA_NUMBER` from `8` to `9` in `src/store.rs` (`RULES_NUMBER`
+  unchanged at `1`). Added 3 checks in `tests/test.sh` (`MOST_CALLED_SQL`
+  query plan, v8-to-v9 rebuild, repo path hygiene).
+- Checked: `rea` `overview` median dropped from 92.420 s to 1.120 s
+  (1.118 s, 1.120 s, 1.127 s), `rea` `index` 17.127 s vs 16.837 s trunk
+  (+1.7%), `overview` JSON byte-identical to trunk; `random_changes.py`
+  on `relate` passed all 20 rounds (`all 20 rounds the same`).
+- Follow-up (`2026-12-01T07:47Z`): preserved `meta.resolution` and
+  `compiler`/`decide` warnings across schema/rules rebuilds in
+  `src/run.rs`, ordered `group_concat(DISTINCT ...)` in `CALLERS_SQL`
+  (`src/sql.rs`), and included untracked files (`-o --exclude-standard`)
+  in the `tests/test.sh` path-hygiene check.

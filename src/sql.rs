@@ -1003,10 +1003,10 @@ pub const FIND_SQL: &str = r#"
 // (was src/spread-wings.goose:439)
 pub const CALLERS_SQL: &str = r#"
         SELECT f.path, c.row, COALESCE(s.name, ''),
-               COALESCE((SELECT group_concat(DISTINCT e.resolution) FROM call_edges e
+               COALESCE((SELECT group_concat(DISTINCT e.resolution ORDER BY e.resolution) FROM call_edges e
                          WHERE e.file_id = c.file_id AND e.row = c.row
                            AND e.callee IN (SELECT id FROM symbols WHERE name = ?1)), 'unlinked'),
-               COALESCE((SELECT group_concat(DISTINCT tf.path) FROM call_edges e
+               COALESCE((SELECT group_concat(DISTINCT tf.path ORDER BY tf.path) FROM call_edges e
                          JOIN symbols t ON t.id = e.callee JOIN files tf ON tf.id = t.file_id
                          WHERE e.file_id = c.file_id AND e.row = c.row AND t.name = ?1), '')
         FROM calls c
@@ -1109,6 +1109,8 @@ CREATE INDEX IF NOT EXISTS imports_file ON imports(file_id, dst);
 CREATE INDEX IF NOT EXISTS aliases_file ON aliases(file_id, dst);
 CREATE INDEX IF NOT EXISTS calls_site ON calls(file_id, row);
 CREATE INDEX IF NOT EXISTS file_edges_dst ON file_edges(dst);
+CREATE INDEX IF NOT EXISTS call_edges_callee ON call_edges(callee, file_id, weight);
+CREATE INDEX IF NOT EXISTS files_community ON files(community);
 "#;
 
 // (was src/update.goose:47)
