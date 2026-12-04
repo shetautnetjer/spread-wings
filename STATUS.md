@@ -540,3 +540,4 @@ Not done:
   through the lead of this work, not from files here. Neither repo was read.
 
 Corrected 2026-12-04T01:38Z: the section said the owner decided that an agent harness loads ADI-SWE. The owner decided plug-ins and tool sets, not a harness; that a harness loads them is a proposal. The pin idea is now given as one reading of the owner's words. Found by a reader of the ADI-SWE records; reading only, nothing run.
+Note 2026-12-04T01:38Z: the README edit that the correction line above describes was missing from its commit (e014069), by a mistake of the agent; this commit holds it.

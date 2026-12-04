@@ -146,11 +146,11 @@ It is the broad one: the graph of a whole repository, from syntax alone.
 |---|---|---|
 | [Swan](https://github.com/shetautnetjer/Swan) | An IDE's understanding of source code, for an agent | Yes. See [With Swan](#with-swan) above. |
 | GREED (private) | For built things: binaries, libraries, packages | Nothing yet. No command here reads or writes anything of GREED's. This program reads source files, chosen by file name (`language_of_path` in `src/ts.rs`), and for `survey` manifest, lock and version files. Its walk skips build folders (`SKIP_DIRS` in `src/extract.rs`). |
-| ADI-SWE (private) | The unifier. By the owner's decision it is to be plug-ins and tool sets that any agent harness loads, not a harness of its own. As of 2026-12-03 none of that is built on its main branch | Nothing yet. No file here names it but this section and its entry in STATUS.md, and no command here reads or writes anything of ADI-SWE's. |
+| ADI-SWE (private) | The unifier. By the owner's decision it is to be plug-ins and tool sets, not an agent harness of its own; that an existing harness loads them is a proposal, not decided. As of 2026-12-03 none of that is built on its main branch | Nothing yet. No file here names it but this section and its entry in STATUS.md, and no command here reads or writes anything of ADI-SWE's. |
 
 No plan in this repo names GREED or ADI-SWE either: of the other three repos,
-the planned and "Later" parts of [docs/DESIGN.md](docs/DESIGN.md) name Swan only. One idea of the
-owner's, not decided and not built: ADI-SWE would pin this repo at a commit,
+the planned and "Later" parts of [docs/DESIGN.md](docs/DESIGN.md) name Swan only. One idea the owner raised,
+as the agent that wrote this section read it, not decided and not built: ADI-SWE would pin this repo at a commit,
 the way Swan does. As of 2026-12-03 ADI-SWE's main branch holds records,
 proposals and plans, and nothing built.
 
