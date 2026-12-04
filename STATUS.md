@@ -520,3 +520,21 @@ Not done:
   `src/run.rs`, ordered `group_concat(DISTINCT ...)` in `CALLERS_SQL`
   (`src/sql.rs`), and included untracked files (`-o --exclude-standard`)
   in the `tests/test.sh` path-hygiene check.
+
+### 2026-12-04T00:00Z — README says what this repo works with
+
+- Problem: the README named Swan only. A reader could not tell where this
+  repo sits among the owner's four (Swan, GREED, Spread-Wings, ADI-SWE), or
+  what is wired between them and what is not.
+- Change: a section "Works with" in `README.md`, after "With Swan", which
+  is as it was. A table of the other three, each marked wired today, planned
+  or nothing yet, and one paragraph on what is in motion here. No code
+  changed; `SCHEMA_NUMBER` and `RULES_NUMBER` are as they were.
+- Checked: each claim against this repo's files. Swan: "With Swan",
+  `src/compiler.rs`. GREED and ADI-SWE: neither name is anywhere in this
+  repo outside this section and this entry, so both are "nothing yet". The
+  layout number and what an older graph meets: `src/store.rs`,
+  `src/run.rs`, the entry above. Nothing was built or run.
+- Limits: what GREED and ADI-SWE are, that they are private, the state of
+  ADI-SWE on 2026-12-03 and the owner's idea of pinning come from the owner
+  through the lead of this work, not from files here. Neither repo was read.
