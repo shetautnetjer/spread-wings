@@ -21,6 +21,18 @@ check() { if python3 -c "$2" >/dev/null 2>&1; then ok "$1"; else bad "$1"; fi; }
 "$SW" neighbors "$db" core/src/lib.rs > "$work/lib.json"
 
 J() { echo "import json; d=json.load(open('$work/$1'))"; }
+# A call to super must skip the enclosing override, while this keeps its own target.
+mkdir "$work/super"
+echo 'export class Base { total() { return 1; } }' > "$work/super/base.ts"
+for receiver in super this super; do
+    echo "import {Base} from './base'; class Child extends Base { total() { return $receiver.total(); } }" > "$work/super/child.ts"
+    if [ -e "$work/super.db" ]; then mode=update; else mode=index; fi
+    "$SW" "$mode" "$work/super" "$work/super.db" >/dev/null || exit 1
+    "$SW" callers "$work/super.db" total > "$work/super.json" || exit 1
+    if [ "$receiver" = super ]; then target=base.ts; else target=child.ts; fi
+    check "$mode: $receiver.total resolves to $target" "$(J super.json); assert [s.get('defined_in') for s in d['sites']]==['$target'],d"
+done
+
 check "overview: 8 files across Python, TypeScript and Rust" "$(J overview.json); assert d['files'] == 8"
 check "tests: a test file joins the community of the code it imports" "$(J overview.json); c=[c for c in d['communities'] if c['test_files'] > 0]; assert len(c) == 1 and c[0]['code_files'] >= 1 and any(f.startswith('app/') for f in c[0]['main_files'])"
 check "overview: every community has a label and size" "$(J overview.json); assert all(c['label'] and c['code_files'] + c['test_files'] > 0 for c in d['communities'])"
@@ -597,7 +609,7 @@ for p in paths:
 # graphs are held to it here, so a change to a reader, a pattern or a link
 # rule that alters them cannot go in with the number as it was.
 rules_hash() { for x in mini kinds rules esm goose nested outside; do "$SW" index "tests/fixtures/$x" "$work/rh.db" >/dev/null; python3 tests/graph_dump.py "$work/rh.db"; done | sha256sum | cut -c1-16; }
-eq "rules: the fixtures' graphs are those of this rules number (a reader, pattern or link rule changed them: raise RULES_NUMBER in src/store.rs and put '<number>:<hash>' here; only a fixture changed: the hash)" "$(sed -n 's/^pub const RULES_NUMBER: &str = "\(.*\)";/\1/p' src/store.rs):$(rules_hash)" "1:8823e4165eb7e8c3"
+eq "rules: the fixtures' graphs are those of this rules number (a reader, pattern or link rule changed them: raise RULES_NUMBER in src/store.rs and put '<number>:<hash>' here; only a fixture changed: the hash)" "$(sed -n 's/^pub const RULES_NUMBER: &str = "\(.*\)";/\1/p' src/store.rs):$(rules_hash)" "2:8823e4165eb7e8c3"
 
 echo
 echo "$pass passed, $fail failed"

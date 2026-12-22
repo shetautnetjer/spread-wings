@@ -36,7 +36,7 @@ pub const SCHEMA_NUMBER: &str = "9";
 // new would be neither: a graph written under another number is rebuilt
 // whole. (tests/test.sh holds the fixtures' graphs to this number: when
 // they change and it has not, a check fails and says to raise it.)
-pub const RULES_NUMBER: &str = "1";
+pub const RULES_NUMBER: &str = "2";
 
 /// `/*tag: text */` in a script is a comment, and the script covers the whole
 /// graph (index). With `on`, each one is opened up into its text, which

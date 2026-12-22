@@ -410,6 +410,14 @@ pub const LINK_CALLS_SQL: &str = r#"
           AND cid IN (SELECT k.rowid FROM calls k
                       WHERE instr(COALESCE(k.text, k.callee), '.') = 0 AND instr(COALESCE(k.text, k.callee), '::') = 0 /*dirty: AND k.rowid IN (SELECT cid FROM temp.dirty) */);
 
+        -- In JS/TS, super.f() cannot call the overriding method itself.
+        -- Leave the remaining candidates subject to normal import resolution.
+        DELETE FROM cands WHERE cid IN (
+            SELECT k.rowid FROM calls k JOIN files f ON f.id = k.file_id
+            WHERE k.qual = 'super' AND f.lang IN ('typescript','tsx','javascript')
+            /*dirty: AND k.rowid IN (SELECT cid FROM temp.dirty) */)
+          AND sid = (SELECT k.in_symbol FROM calls k WHERE k.rowid = cands.cid);
+
         -- The type the call itself names. `this.f()`, `self.f()` and
         -- `Self::f()` are the f of the type the calling method belongs to;
         -- `Pair::new()` and `Session.create()` the f of that type (a name
