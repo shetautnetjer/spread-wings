@@ -520,3 +520,6 @@ Not done:
   `src/run.rs`, ordered `group_concat(DISTINCT ...)` in `CALLERS_SQL`
   (`src/sql.rs`), and included untracked files (`-o --exclude-standard`)
   in the `tests/test.sh` path-hygiene check.
+
+## AYA-FOUNDATION-01 · 2026-12-22
+Aya prepared a review branch from 78510a0. Check the four root records and the Actions run for the branch tip. Record checks cover presence only. The maintainer owns acceptance. Review native coverage separately before merging.
